@@ -1,0 +1,23 @@
+[package]
+name = "kuluraamat-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "kuluraamat_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+axum = "0.8"
+dirs = "6"
+kuluraamat-core = { path = "../crates/core" }
+kuluraamat-server = { path = "../crates/server" }
+open = "5.4.5"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["rt-multi-thread", "net"] }
+uuid = { version = "1.26.1", features = ["v4"] }

@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuluraamat</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    try {
+      document.documentElement.dataset.theme =
+        localStorage.getItem('kuluraamat:teema') || 'dark';
+    } catch (error) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  })();
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#income-heading">Liigu sisu juurde</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">Kuluraamat</span>
+    <span class="brand-note">pangaväljavõttest</span>
+  </div>
+  <div class="controls">
+    <label class="sr-only" for="profile-select">Profiil</label>
+    <select id="profile-select" title="Profiil"></select>
+    <label class="sr-only" for="month-select">Kuu</label>
+    <select id="month-select"></select>
+    <button id="import-btn" class="btn" type="button">Importi väljavõte</button>
+    <button id="theme-btn" class="btn btn--icon" type="button" aria-label="Lülita teemat">
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+              stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.4 14.3A8.6 8.6 0 0 1 9.7 3.6a8.6 8.6 0 1 0 10.7 10.7Z"
+              fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button id="settings-btn" class="btn btn--ghost" type="button">Seaded</button>
+    <input id="file-input" type="file" accept=".csv,text/csv" hidden>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="empty" class="empty" hidden>
+    <p class="eyebrow">Tühi raamat</p>
+    <h1>Alustame esimese kuuga</h1>
+    <p class="empty-text">
+      Too sisse panga kuu väljavõte CSV-na. Rakendus loeb tulud, kulud ja
+      liikumised eraldi ridadele ning kontrollib summad pangafaili enda
+      käiberidade vastu.
+    </p>
+    <button class="btn btn--big" type="button" data-import>Vali väljavõte</button>
+  </div>
+
+  <article id="sheet" class="sheet" hidden>
+    <header class="sheet-head">
+      <div>
+        <p class="eyebrow">Kuu väljavõte</p>
+        <h1 id="month-label">—</h1>
+      </div>
+      <div class="sheet-head-right">
+        <p class="sheet-meta" id="sheet-meta"></p>
+        <div class="sheet-actions">
+          <button id="guardian-btn" class="link-btn" type="button">Eestkoste</button>
+          <button id="report-btn" class="link-btn" type="button">Aruanne</button>
+          <a class="link-btn" id="export-csv" href="#" download>Ekspordi CSV</a>
+          <button id="add-manual" class="link-btn" type="button">Lisa kanne</button>
+          <button id="all-tx" class="link-btn" type="button">Kõik tehingud →</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="spread">
+      <section class="page" aria-labelledby="income-heading">
+        <div class="page-head">
+          <h2 id="income-heading" class="eyebrow eyebrow--in">Tulud</h2>
+          <span class="page-count" id="income-count"></span>
+        </div>
+        <ol class="rows" id="income-rows"></ol>
+        <div class="page-foot">
+          <span>Tulud kokku</span>
+          <span class="page-sum" id="income-total">—</span>
+        </div>
+        <p class="note" id="note"></p>
+      </section>
+
+      <section class="page" aria-labelledby="expense-heading">
+        <div class="page-head">
+          <h2 id="expense-heading" class="eyebrow eyebrow--out">Kulud</h2>
+          <span class="page-count" id="expense-count"></span>
+        </div>
+        <ol class="rows" id="expense-rows"></ol>
+        <div class="page-foot">
+          <span>Kulud kokku</span>
+          <span class="page-sum" id="expense-total">—</span>
+        </div>
+      </section>
+
+      <aside class="rail">
+        <p class="eyebrow">Saldo</p>
+
+        <dl class="rail-balance">
+          <div>
+            <dt title="Konto saldo väljavõtte alguses">Algsaldo</dt>
+            <dd id="balance-open">—</dd>
+          </div>
+          <div>
+            <dt title="Konto saldo väljavõtte lõpus">Lõppsaldo</dt>
+            <dd id="balance-close">—</dd>
+          </div>
+          <div>
+            <dt title="Lõppsaldo − algsaldo">Muutus</dt>
+            <dd id="balance-delta" class="rail-delta">—</dd>
+          </div>
+        </dl>
+        <p class="rail-formula">lõpp = algus − väljaminekud + sissetulekud</p>
+
+        <p class="rail-manual" id="rail-manual" hidden></p>
+        <p class="rail-compare" id="rail-compare"></p>
+        <div id="stamp"></div>
+        <p class="rail-checks" id="rail-checks"></p>
+
+        <button id="review-btn" class="rail-action" type="button" hidden></button>
+
+        <p class="eyebrow rail-eyebrow">Impordid</p>
+        <ul class="imports" id="import-list"></ul>
+      </aside>
+    </div>
+
+    <section class="budgets" aria-labelledby="budgets-heading">
+      <div class="budgets-head">
+        <h2 id="budgets-heading" class="eyebrow">Eelarve</h2>
+        <p class="budgets-total" id="budgets-total"></p>
+      </div>
+      <div>
+        <div class="budget-grid" id="budget-grid"></div>
+        <p class="budgets-hint" id="budgets-hint" hidden>
+          Eelarveid veel ei ole.
+          <button type="button" class="link-btn" id="budgets-open">Määra eelarved →</button>
+        </p>
+      </div>
+    </section>
+
+    <section class="movements" aria-labelledby="movements-heading">
+      <h2 id="movements-heading" class="eyebrow">Liikumised</h2>
+      <div>
+        <div class="movement-grid" id="movement-grid"></div>
+        <p class="movement-note">
+          Ülekanded ja säästmine liigutavad raha, aga ei ole tulu ega kulu.
+        </p>
+      </div>
+    </section>
+
+    <section class="trends" aria-labelledby="trends-heading">
+      <div class="trends-head">
+        <h2 id="trends-heading" class="eyebrow">Viimased kuud</h2>
+        <p class="trend-legend">
+          <span class="legend-item"><i class="legend-dot legend-dot--in"></i>Tulud</span>
+          <span class="legend-item"><i class="legend-dot legend-dot--out"></i>Kulud</span>
+        </p>
+      </div>
+      <div>
+        <div class="trend-chart" id="trend-chart"></div>
+        <p class="trends-hint" id="trends-hint" hidden>
+          Trendi näed siis, kui oled impordinud vähemalt kaks kuud.
+        </p>
+      </div>
+    </section>
+  </article>
+</main>
+
+<!-- Tehingute sahtel: nimekiri avaneb kategoriast või "Kõik tehingud" nupust -->
+<dialog id="drawer" class="drawer" aria-labelledby="drawer-title">
+  <header class="drawer-head">
+    <div class="drawer-title-wrap">
+      <p class="eyebrow" id="drawer-kicker">Tehingud</p>
+      <h2 id="drawer-title">—</h2>
+      <p class="drawer-sum"><span id="drawer-total"></span><span id="drawer-count"></span></p>
+      <p class="drawer-budget" id="drawer-budget" hidden></p>
+    </div>
+    <button class="icon-btn" type="button" data-close-drawer aria-label="Sulge">×</button>
+  </header>
+
+  <div class="drawer-tools">
+    <label class="field">
+      <span class="sr-only">Otsi tehinguid</span>
+      <input id="drawer-search" type="search" placeholder="Otsi saajat või selgitust">
+    </label>
+    <label class="switch">
+      <span>Jagamine</span>
+      <select id="drawer-share">
+        <option value="">kõik</option>
+        <option value="shared">ühine</option>
+        <option value="direct">otsene</option>
+        <option value="excluded">välja</option>
+      </select>
+    </label>
+    <label class="switch">
+      <input id="drawer-review" type="checkbox">
+      <span>Ainult kategoriseerimata</span>
+    </label>
+  </div>
+
+  <div class="breakdown" id="drawer-breakdown"></div>
+  <ul class="drawer-list" id="drawer-list"></ul>
+  <p class="drawer-empty" id="drawer-empty" hidden>Ükski tehing ei vasta filtrile.</p>
+</dialog>
+
+<!-- Käsitsi kanne -->
+<dialog id="manual-dialog" class="modal" aria-labelledby="manual-title">
+  <form id="manual-form">
+    <p class="eyebrow">Käsitsi kanne</p>
+    <h2 id="manual-title">Lisa sularahakulu või -tulu</h2>
+    <p class="modal-note">Raha, mida pangaväljavõttel ei ole. Kannet saab hiljem kustutada.</p>
+
+    <div class="form-row">
+      <label class="field-block">
+        <span>Kuupäev</span>
+        <input type="date" id="manual-date" required>
+      </label>
+      <label class="field-block">
+        <span>Summa (€)</span>
+        <input type="text" inputmode="decimal" id="manual-amount" placeholder="0,00" required>
+      </label>
+    </div>
+
+    <label class="field-block">
+      <span>Tüüp</span>
+      <select id="manual-direction">
+        <option value="D">Kulu</option>
+        <option value="K">Tulu</option>
+      </select>
+    </label>
+
+    <label class="field-block">
+      <span>Profiil</span>
+      <select id="manual-profile"></select>
+    </label>
+
+    <label class="field-block">
+      <span>Kategooria</span>
+      <select id="manual-category" required></select>
+    </label>
+
+    <label class="field-block">
+      <span>Jagamine</span>
+      <select id="manual-share">
+        <option value="inherit">Kategooria järgi</option>
+        <option value="shared">Ühine</option>
+        <option value="direct">Otsene</option>
+        <option value="excluded">Välja</option>
+      </select>
+    </label>
+
+    <label class="field-block">
+      <span>Saaja või koht</span>
+      <input id="manual-payee" maxlength="120" placeholder="nt Turg">
+    </label>
+
+    <label class="field-block">
+      <span>Selgitus (valikuline)</span>
+      <input id="manual-note" maxlength="200" placeholder="nt värske kala">
+    </label>
+
+    <label class="field-block">
+      <span>Tšekk / dokument (valikuline)</span>
+      <input id="manual-receipt" maxlength="120" placeholder="nt tšekk 123, 02.12.2026">
+    </label>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" data-close-manual>Loobu</button>
+      <button type="submit" class="btn">Lisa kanne</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Eestkoste -->
+<dialog id="guardian-dialog" class="modal" aria-labelledby="guardian-title">
+  <form id="guardian-form">
+    <p class="eyebrow">Eestkoste</p>
+    <h2 id="guardian-title">Jagatud kulud ja eestkostetava osa</h2>
+    <p class="modal-note">
+      Ühised kulud jagatakse leibkonnaliikmete arvuga. Otsesed kulud on
+      100% eestkostetava omad.
+    </p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab is-active" data-guardian-tab="month">Kuu</button>
+      <button type="button" class="tab" data-guardian-tab="year">Periood</button>
+    </div>
+
+    <div id="guardian-month">
+      <div class="guardian-summary" id="guardian-month-summary"></div>
+      <p class="modal-note">
+        Kulude märkimiseks ava sahtel — iga kulurea juures on nupp
+        <b>ühine / otsene / välja</b>.
+      </p>
+      <div class="guardian-actions">
+        <button type="button" class="btn btn--ghost" id="guardian-mark">Märgi kulusid →</button>
+        <button type="button" class="btn btn--ghost" id="guardian-copy">Kopeeri summa</button>
+      </div>
+    </div>
+
+    <div id="guardian-year" hidden>
+      <p class="guardian-period" id="guardian-period"></p>
+      <div class="guardian-summary" id="guardian-year-summary"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" data-close-guardian>Loobu</button>
+      <button type="submit" class="btn">Loo aruanne</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Aruande valik -->
+<dialog id="report-dialog" class="modal" aria-labelledby="report-title">
+  <form id="report-form">
+    <p class="eyebrow">Aruanne</p>
+    <h2 id="report-title">Prinditav väljavõte</h2>
+    <p class="modal-note">
+      Vali kategooriad, mida väljavõttele tahad. Aruanne hõlmab valitud kuud
+      ja selle kuu tehinguid.
+    </p>
+
+    <div class="report-picks" id="report-picks"></div>
+
+    <div class="report-tools">
+      <button type="button" class="link-btn" id="report-all">Vali kõik</button>
+      <button type="button" class="link-btn" id="report-none">Tühjenda</button>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" data-close-report>Loobu</button>
+      <button type="submit" class="btn" id="report-create">Loo aruanne</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Prinditav aruanne -->
+<section id="report-view" class="report-view" hidden aria-label="Aruanne">
+  <div class="report-toolbar">
+    <button type="button" class="btn" id="report-print">Prindi</button>
+    <button type="button" class="btn" id="report-browser" hidden>Ava brauseris</button>
+    <button type="button" class="btn btn--ghost" id="report-close">Sulge</button>
+  </div>
+  <article class="report-paper" id="report-paper"></article>
+</section>
+
+<!-- Uus kategooria otse valikust -->
+<dialog id="new-category-dialog" class="modal" aria-labelledby="new-category-title">
+  <form id="new-category-form">
+    <p class="eyebrow">Uus kategooria</p>
+    <h2 id="new-category-title">Loo kategooria</h2>
+    <p class="modal-note" id="new-category-note"></p>
+
+    <label class="field-block">
+      <span>Nimi</span>
+      <input id="new-category-name-dialog" maxlength="80" required autocomplete="off">
+    </label>
+
+    <label class="field-block">
+      <span>Tüüp</span>
+      <select id="new-category-kind-dialog">
+        <option value="expense">Kulu</option>
+        <option value="income">Tulu</option>
+        <option value="transfer">Ülekanne</option>
+        <option value="savings">Säästmine</option>
+      </select>
+    </label>
+
+    <div class="modal-actions modal-actions--split">
+      <button type="button" class="btn btn--ghost" id="new-category-settings">Ava seaded</button>
+      <span class="modal-spacer"></span>
+      <button type="button" class="btn btn--ghost" data-close-new-category>Loobu</button>
+      <button type="submit" class="btn">Loo ja määra</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Reegli salvestamine -->
+<dialog id="rule-dialog" class="modal" aria-labelledby="rule-title">
+  <form id="rule-form">
+    <p class="eyebrow">Jäta meelde</p>
+    <h2 id="rule-title">Uus reegel</h2>
+    <p class="modal-note">
+      Kui saaja või selgitus sisaldab seda mustrit, paneb rakendus edaspidi
+      kategooria ise. Muster on tervete sõnade kaupa; <b>*</b> lõpus tähendab
+      sõna algust.
+    </p>
+    <label class="field-block">
+      <span>Muster</span>
+      <input id="rule-pattern" required maxlength="120" autocomplete="off">
+    </label>
+    <label class="field-block">
+      <span>Kategooria</span>
+      <select id="rule-category" required></select>
+    </label>
+    <label class="field-block">
+      <span>Kust mustrit otsida</span>
+      <select id="rule-field">
+        <option value="counterparty">Saaja nimest</option>
+        <option value="description">Selgitusest</option>
+        <option value="both">Mõlemast</option>
+      </select>
+    </label>
+    <label class="switch">
+      <input id="rule-apply" type="checkbox" checked>
+      <span>Rakenda ka juba imporditud tehingutele</span>
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" data-close-rule>Loobu</button>
+      <button type="submit" class="btn">Salvesta reegel</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Seaded: profiilid ja reeglid -->
+<dialog id="settings" class="modal modal--wide" aria-labelledby="settings-title">
+  <header class="modal-head">
+    <div>
+      <p class="eyebrow">Seaded</p>
+      <h2 id="settings-title">Profiilid, eelarved ja kategooriad</h2>
+    </div>
+    <button class="icon-btn" type="button" data-close-settings aria-label="Sulge">×</button>
+  </header>
+
+  <section class="settings-section">
+    <h3>Profiilid</h3>
+    <p class="modal-note">Igal profiilil on oma andmebaas — ühe profiili tehingud ei ole teisele nähtavad.</p>
+    <ul class="settings-list" id="profile-list"></ul>
+    <form class="inline-form" id="profile-form">
+      <label class="sr-only" for="profile-name">Uue profiili nimi</label>
+      <input id="profile-name" placeholder="Uue profiili nimi" maxlength="60" required>
+      <button type="submit" class="btn">Lisa profiil</button>
+    </form>
+  </section>
+
+  <section class="settings-section">
+    <h3>Eelarved</h3>
+    <p class="modal-note">Kuueelarve kulu kategooria kohta. Tühi väli või 0 tähendab, et eelarvet ei ole.</p>
+    <div class="budget-form" id="budget-form"></div>
+  </section>
+
+  <section class="settings-section">
+    <h3>Kategooriad</h3>
+    <p class="modal-note">
+      Nime muutmiseks kirjuta uus nimi ja vajuta Tab. Liitmine viib kõik
+      tehingud, eelarve ja reeglid teise kategooria alla — seda ei saa
+      tagasi võtta.
+    </p>
+    <form class="category-create" id="category-create-form">
+      <label class="sr-only" for="new-category-name">Uue kategooria nimi</label>
+      <input id="new-category-name" placeholder="Uue kategooria nimi" maxlength="80" required>
+      <label class="sr-only" for="new-category-kind">Kategooria tüüp</label>
+      <select id="new-category-kind">
+        <option value="expense">Kulu</option>
+        <option value="income">Tulu</option>
+        <option value="transfer">Ülekanne</option>
+        <option value="savings">Säästmine</option>
+      </select>
+      <button type="submit" class="btn">Lisa kategooria</button>
+    </form>
+
+    <div class="category-form" id="category-form"></div>
+
+    <div class="merge-form">
+      <span class="merge-label">Liida</span>
+      <select id="merge-source" aria-label="Liidetav kategooria"></select>
+      <span class="merge-arrow" aria-hidden="true">→</span>
+      <select id="merge-target" aria-label="Sihtkategooria"></select>
+      <button id="merge-btn" class="btn" type="button">Liida</button>
+    </div>
+  </section>
+
+  <section class="settings-section">
+    <h3>Eestkoste</h3>
+    <p class="modal-note">
+      Ühised kulud jagatakse leibkonnaliikmete arvuga. Eestkostetava profiilist
+      võetakse aasta sissetulekud ja tema otsesed kulud.
+    </p>
+
+    <div class="settings-row">
+      <label class="budget-field">
+        <span>Leibkonnas liikmeid</span>
+        <input type="number" min="1" max="20" id="household-size">
+      </label>
+      <label class="budget-field">
+        <span>Eestkostetav</span>
+        <select id="ward-profile"></select>
+      </label>
+    </div>
+
+    <div class="settings-row">
+      <label class="budget-field">
+        <span>Aruandeperiood algab</span>
+        <input type="date" id="period-start">
+      </label>
+      <span class="period-hint" id="period-hint"></span>
+    </div>
+
+    <label class="field-block">
+      <span>Pereliikmete nimed (ülekanded ei ole tulu ega kulu)</span>
+      <input type="text" id="family-names"
+        placeholder="nt Mari Maasikas, Jaan Maasikas">
+    </label>
+    <p class="modal-note">
+      Nimed eraldatakse komadega. Nende inimeste ülekanded loetakse
+      pereliikme ülekandeks, mitte tuluks ega kuluks. Nimed hoitakse ainult
+      sinu masinas.
+    </p>
+
+    <p class="category-group">Pere panus (hinnanguline, ei küsita)</p>
+    <div class="settings-row">
+      <label class="budget-field">
+        <span>Eluase (üüri ekvivalent)</span>
+        <input type="number" min="0" max="10000" step="1" id="housing-value">
+      </label>
+      <label class="budget-field">
+        <span>Söögivalmistamine</span>
+        <input type="number" min="0" max="10000" step="1" id="meals-value">
+      </label>
+      <label class="budget-field">
+        <span>Pesu ja koristus</span>
+        <input type="number" min="0" max="10000" step="1" id="laundry-value">
+      </label>
+      <label class="budget-field">
+        <span>Sõiduk (kulum, kindlustus)</span>
+        <input type="number" min="0" max="10000" step="1" id="vehicle-value">
+      </label>
+    </div>
+    <p class="modal-note">
+      Need on hinnangulised väärtused, mida pere pakub tasuta. Neid ei küsita
+      eestkostetavalt ja need ei lähe kulude hulka — aruanne näitab neid eraldi
+      „pere panusena“.
+    </p>
+
+    <label class="field-block">
+      <span>Märkus kohtule (trükitakse aruandele)</span>
+      <textarea id="court-note" rows="4" maxlength="2000"
+        placeholder="nt Kinnisvara kuulub omanikele; eestkostetav ei ole osanik ega ole teinud kapitalinvesteeringuid."></textarea>
+    </label>
+
+    <p class="category-group">Kategooriate jagamine</p>
+    <div class="share-form" id="share-form"></div>
+  </section>
+
+  <section class="settings-section">
+    <h3>Õpitud reeglid</h3>
+    <p class="modal-note">Need on reeglid, mille sa kategooriat määrates salvestasid.</p>
+    <ul class="settings-list" id="rule-list"></ul>
+    <p class="modal-note" id="rules-empty" hidden>Reegleid veel ei ole. Määra mõnele tehingule kategooria ja vali „Jäta meelde“.</p>
+  </section>
+</dialog>
+
+<div id="drop" class="drop" hidden><p>Too väljavõte siia</p></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

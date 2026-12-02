@@ -1,0 +1,28 @@
+[package]
+name = "kuluraamat-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "kuluraamat_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kuluraamat-server"
+path = "src/main.rs"
+
+[dependencies]
+kuluraamat-core = { path = "../core" }
+axum = { version = "0.8", features = ["multipart"] }
+chrono.workspace = true
+dirs = "6"
+include_dir.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tower-http = { version = "0.6", features = ["trace"] }
+uuid = { version = "1.26.1", features = ["v4"] }
+rusqlite = { version = "0.40.2", features = ["bundled"] }

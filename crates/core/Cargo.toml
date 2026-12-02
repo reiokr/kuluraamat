@@ -1,0 +1,25 @@
+[package]
+name = "kuluraamat-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+chrono.workspace = true
+csv.workspace = true
+encoding_rs.workspace = true
+hex = "0.4.3"
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1 = "0.11.0"
+sha2.workspace = true
+thiserror.workspace = true
+unicode-normalization.workspace = true
+uuid = { version = "1.26.1", features = ["v4"] }
+
+[dev-dependencies]
+rust_decimal_macros = "1"
+tempfile = "3.27.0"

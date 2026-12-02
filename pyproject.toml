@@ -1,0 +1,12 @@
+[project]
+name = "kuluraamat"
+version = "0.1.0"
+description = "Isiklik kuluraamat: panga kuu väljavõttest tulud, kulud ja liikumised"
+readme = "README.md"
+license = { text = "AGPL-3.0-only" }
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
