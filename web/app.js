@@ -2474,6 +2474,21 @@ function bindEvents() {
 
   $('#settings-btn').addEventListener('click', openSettings);
 
+  $('#info-btn').addEventListener('click', () => {
+    const dialog = $('#info-dialog');
+    if (!dialog.open) dialog.showModal();
+  });
+  $$('[data-close-info]').forEach((button) =>
+    button.addEventListener('click', () => $('#info-dialog').close())
+  );
+  $$('.info-toc a').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const target = $(link.getAttribute('href'));
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
   $('#guardian-btn').addEventListener('click', openGuardianDialog);
   $('#guardian-form').addEventListener('submit', createGuardianReport);
   $$('[data-close-guardian]').forEach((button) =>

@@ -42,6 +42,7 @@
               fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
       </svg>
     </button>
+    <button id="info-btn" class="btn btn--ghost" type="button">Info</button>
     <button id="settings-btn" class="btn btn--ghost" type="button">Seaded</button>
     <input id="file-input" type="file" accept=".csv,text/csv" hidden>
   </div>
@@ -558,6 +559,249 @@
     <ul class="settings-list" id="rule-list"></ul>
     <p class="modal-note" id="rules-empty" hidden>Reegleid veel ei ole. Määra mõnele tehingule kategooria ja vali „Jäta meelde“.</p>
   </section>
+</dialog>
+
+<!-- Juhend -->
+<dialog id="info-dialog" class="modal info-modal" aria-labelledby="info-title">
+  <div class="info-head">
+    <div>
+      <p class="eyebrow">Juhend</p>
+      <h2 id="info-title">Kuidas Kuluraamat töötab</h2>
+    </div>
+    <button type="button" class="info-close" data-close-info aria-label="Sulge">×</button>
+  </div>
+
+  <div class="info-body">
+    <nav class="info-toc" aria-label="Sisukord">
+      <a href="#info-data">Andmed ja varundus</a>
+      <a href="#info-import">Import</a>
+      <a href="#info-categories">Kategoriseerimine</a>
+      <a href="#info-movements">Liikumised</a>
+      <a href="#info-guardian">Eestkoste</a>
+      <a href="#info-reports">Aruanded</a>
+      <a href="#info-platforms">Windows ja Linux</a>
+      <a href="#info-trouble">Tõrkeotsing</a>
+    </nav>
+
+    <section id="info-data">
+      <h3>Andmed ja varundus</h3>
+      <p>
+        Kõik andmed on sinu masinas. Rakendus ei saada tehinguid, faile ega
+        aruandeid kuhugi internetti.
+      </p>
+      <table>
+        <tbody>
+          <tr><th>Linux</th><td><code>~/.local/share/kuluraamat</code></td></tr>
+          <tr><th>Windows</th><td><code>%APPDATA%\kuluraamat</code></td></tr>
+          <tr><th>macOS</th><td><code>~/Library/Application Support/kuluraamat</code></td></tr>
+        </tbody>
+      </table>
+      <p class="info-note">
+        <b>Varundus:</b> sulge rakendus ja kopeeri <b>kogu kaust</b>. Ära
+        kopeeri lahtise rakenduse ajal ainult <code>.sqlite3</code> faile —
+        viimased muudatused võivad olla <code>-wal</code> failis ja jäävad
+        siis kaasa tulemata.
+      </p>
+      <p>
+        Windowsi ja Linuxi andmed on eraldi. Seadme või operatsioonisüsteemi
+        vahetamisel kopeeri kogu andmekaust, mitte üksikud failid.
+        Tšekid ja dokumendid on alamkaustas <code>attachments/</code>.
+      </p>
+    </section>
+
+    <section id="info-import">
+      <h3>Import</h3>
+      <p>
+        Rakendus loeb panga kuu väljavõtet <b>CSV-failina</b>. Pank tuvastatakse
+        päise järgi automaatselt — sa ei pea panka valima.
+      </p>
+      <table>
+        <thead><tr><th>Pank</th><th>Mida see tähendab</th></tr></thead>
+        <tbody>
+          <tr><td><b>Swedbank</b></td><td>Reatüübid 10/20/82/86, saldo- ja käiberead, täielik kontroll.</td></tr>
+          <tr><td><b>LHV</b></td><td>Üheksa veeruga formaat, deebet/kreedit ja märgiga summa. Saldokontrolli ridu ei ole.</td></tr>
+          <tr><td><b>SEB</b></td><td>Sarnane üheksa veeruga formaat, saaja panga koodiga. Saldokontrolli ridu ei ole.</td></tr>
+          <tr><td><b>Üldine</b></td><td>Tundmatu pank: kuupäev + summa ning kas deebet/kreedit või eraldi deebet- ja kreeditveerud.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Eraldaja võib olla <code>;</code>, tab või koma; kodeering UTF-8,
+        cp1257 või latin-1. Kuupäevad võivad olla kujul <code>1/11/2026</code>
+        või <code>13.11.2026</code>, summad eesti vormingus
+        (<code>1 655,11</code>) või punktiga.
+      </p>
+      <p>
+        Päise-eelsed metaandmete read jäetakse vahele. Kui mõni kohustuslik
+        veerg puudub, ütleb rakendus täpselt, millised veerud puuduvad ja
+        millised failist leiti.
+      </p>
+      <p>
+        Sama faili teistkordne import ei dubleeri tehinguid. Kattuvate kuude
+        puhul lisatakse ainult uued read. Impordi teade ja ajalugu näitavad,
+        millise pangana fail tuvastati.
+      </p>
+      <p class="info-note">
+        LHV/SEB failides ei ole alg- ja lõppsaldo ridu. Kuuvaates on siis
+        „Kontrollimata” ja „Kontrollandmeid ei ole” — see ei ole viga, vaid
+        tähendab, et failis ei olnud midagi, mille vastu kontrollida.
+      </p>
+    </section>
+
+    <section id="info-categories">
+      <h3>Kategoriseerimine</h3>
+      <p>
+        Importimisel proovitakse iga tehing automaatselt kategooriasse panna.
+        Reeglid tunnevad tavalisi kaupmehi ja mustreid: Selver, Prisma,
+        Maxima, Coop, Rimi, K-Rauta, Ehitus ABC, tankla, Elektrum, Telia,
+        Tele2, Rendin, Ragn-Sells, EuroPark, OpenCode, Airobot jne.
+        Samuti tuntakse säästmise ümardusi, pangatasusid ja pereliikme
+        ülekandeid.
+      </p>
+      <p>
+        Kui ükski reegel ei sobi, jääb rida <b>„Kategoriseerimata”</b>.
+        See ei kao summadest, vaid on eraldi nähtav ja klõpsatav. Käsitsi
+        kategooria määramisel saab vajutada <b>„Jäta meelde”</b> — siis
+        tekib reegel, mis kehtib järgmistele importidele.
+      </p>
+      <p class="info-note">
+        <b>Ravimid ei ole vaikimisi automaatne reegel.</b> Kui soovid, et
+        apteegimaksed läheksid automaatselt kategooriasse „Ravimid ja
+        ravikulud”, määra ühele apteegitehingule kategooria ja vajuta
+        „Jäta meelde”, mustriks sobib <code>apteek</code>.
+      </p>
+      <p>
+        Õpitud reeglid on <b>profiilipõhised</b>. Kui teed reegli Mina
+        profiilis, ei kehti see automaatselt Zina ja Mareki profiilis.
+        Uus profiil saab küll kategooriad, aga mitte teiste profiilide
+        õpitud reegleid. Reegleid saab Seadetes vaadata ja kustutada.
+      </p>
+    </section>
+
+    <section id="info-movements">
+      <h3>Liikumised</h3>
+      <p>Rakendus eristab nelja tüüpi:</p>
+      <table>
+        <thead><tr><th>Tüüp</th><th>Tulu</th><th>Kulu</th><th>Saldot mõjutab</th></tr></thead>
+        <tbody>
+          <tr><td>Tulu</td><td>✓</td><td>–</td><td>✓</td></tr>
+          <tr><td>Kulu</td><td>–</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Ülekanne</td><td>–</td><td>–</td><td>✓</td></tr>
+          <tr><td>Säästmine</td><td>–</td><td>–</td><td>✓</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Ülekanne ja säästmine liigutavad raha, aga ei ole tulu ega kulu.
+        Pereliikmete ülekanded tuvastatakse <b>Seaded → Eestkoste →
+        Pereliikmete nimed</b> järgi. Kui nime seal pole, võib ülekanne
+        sattuda tulu või kulu hulka.
+      </p>
+      <p class="info-note">
+        Ülekanne loetakse vaikimisi <b>eelmise kuu</b> katteks, sest
+        elamiskulud makstakse tavaliselt järgmise kuu alguses. Näiteks
+        07.11.2026 tehtud 600 € ülekanne katab oktoobrit, mitte novembrit.
+        Praegu ei saa katmise kuud liideses muuta — see on teadaolev piirang.
+      </p>
+    </section>
+
+    <section id="info-guardian">
+      <h3>Eestkoste</h3>
+      <p>
+        Seaded → Eestkoste määrab leibkonnaliikmete arvu, eestkostetava
+        profiili, aruandeperioodi alguse, pereliikmete nimed, pere panuse
+        hinnangud ja märkuse kohtule.
+      </p>
+      <p>
+        Aruandeperiood on vaikimisi <b>11.11 – järgmise aasta 10.11</b>.
+        Arvestus käib <b>täiskuude</b> kaupa ja <b>maksekuupäeva</b> järgi:
+        oktoobri arved, mis makstakse novembris, on novembri kulud.
+      </p>
+      <table>
+        <thead><tr><th>Jagamine</th><th>Mõte</th></tr></thead>
+        <tbody>
+          <tr><td><b>Ühine</b></td><td>Jagatakse leibkonnaliikmete arvuga.</td></tr>
+          <tr><td><b>Otsene</b></td><td>100% eestkostetava oma kulu (ravimid, riided, visiidid).</td></tr>
+          <tr><td><b>Välja</b></td><td>Ei lähe aruandesse (kinnisvara parendus, teiste kulud).</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Eestkostetava konto on isiklik: kõik tema kontolt tehtud kulud on
+        otsesed. Tema väljaminevad ülekanded on <b>tasutud osa</b>, mitte
+        kulu. Ülekandeplaan sisaldab ainult seda, mida teised on tasunud:
+        ühine ÷ N + teiste tasutud otsesed kulud.
+      </p>
+      <p>
+        <b>Pere panus</b> on hinnanguline väärtus selle kohta, mida pere
+        pakub tasuta (eluase, söögivalmistamine, pesu, sõiduk). Need ei ole
+        eestkostetava kulud ega lähe ülekandeplaani; aruanne näitab neid
+        eraldi. Sildid on sõnastatud nii, et toiduained, elekter ja kütus
+        ei loetaks kaks korda.
+      </p>
+      <p>
+        <b>Märkus kohtule</b> trükitakse iga kuu- ja perioodiaruande lõppu.
+        Sinna saab kirjutada korduvad selgitused omandi, renoveerimise ja
+        pere panuse kohta.
+      </p>
+    </section>
+
+    <section id="info-reports">
+      <h3>Aruanded ja printimine</h3>
+      <p>
+        Kuuvaates saab avada <b>Eestkoste</b> aruande ja <b>Aruande</b>
+        valitud kategooriatest. Aruanne on prinditav ja PDF-iks salvestatav.
+      </p>
+      <p>
+        Brauseris kasuta <b>Ctrl+P</b>. Töölauarakenduses on aruande juures
+        nupp <b>„Ava brauseris”</b> — see avab prinditava aruande süsteemi
+        brauseris, kus printimine ja PDF töötavad kõige kindlamalt.
+      </p>
+      <p>
+        Tšekid ja dokumendid saab tehingu külge lisada (jpg, png, webp, heic,
+        pdf, kuni 10 MB). Failid hoitakse andmekausta
+        <code>attachments/</code> alamkaustas.
+      </p>
+    </section>
+
+    <section id="info-platforms">
+      <h3>Windows ja Linux</h3>
+      <p>
+        Mõlemal platvormil on sama rakendus ja sama andmeformaate. Windowsis
+        kasutab töölauarakendus WebView2-te; kui see puudub, võib installer
+        selle paigaldada.
+      </p>
+      <p>
+        Windowsi installerid on allkirjastamata: SmartScreen võib hoiatada
+        („More info → Run anyway”). macOS-is tuleb notariseerimata rakendus
+        esimest korda avada paremklõpsuga → <b>Open</b>.
+      </p>
+      <p class="info-note">
+        Windowsi ja Linuxi andmed ei ole automaatselt sünkroonis. Kui tahad
+        sama raamatut mõlemas, kopeeri kogu andmekaust mõlemas suunas.
+        Ära kopeeri üksikuid SQLite-faile lahtise rakenduse ajal.
+      </p>
+    </section>
+
+    <section id="info-trouble">
+      <h3>Tõrkeotsing</h3>
+      <p><b>Import ei lähe läbi.</b> Kontrolli, et fail on CSV ja et päises on kuupäev, summa ning deebet/kreedit või eraldi deebet/kreedit veerud. Veateade loetleb puuduvad ja leitud veerud.</p>
+      <p><b>Numbrid ei klapi.</b> Kontrolli järjekorras: eestkostetava profiil, aruandeperiood, kategooriate jagamistüübid ja pereliikmete nimed. Ühine ÷ N sõltub leibkonnaliikmete arvust.</p>
+      <p><b>Pereliikme ülekanded ei paista.</b> Lisa nimi Seaded → Eestkoste → Pereliikmete nimed. Kontrolli ka, kas ülekanne loetakse eelmise kuu katteks (nt 07.11 tehtud 600 € katab oktoobrit).</p>
+      <p><b>Ravimikulud on kadunud.</b> Kui kopeerisid andmeid teise arvutisse, kopeeri kogu kaust, mitte ainult <code>.sqlite3</code> failid. Kui rida on uus ja kategoriseerimata, määra kategooria ja vajuta „Jäta meelde”.</p>
+      <p><b>Kuu on „Kontrollimata”.</b> LHV/SEB failides ei ole saldokontrolli ridu; see on ootuspärane. Swedbanki failis peaks kontroll olema roheline.</p>
+      <p><b>Andmed ei tule Windowsis nähtavale.</b> Sulge rakendus, kopeeri kogu <code>%APPDATA%\kuluraamat</code> kaust, mitte üksikud failid. Vajadusel taaskäivita rakendus.</p>
+    </section>
+
+    <section id="info-about">
+      <h3>Versioon ja litsents</h3>
+      <p>
+        Kuluraamat 0.1.2 · GNU AGPL-3.0 ·
+        <a href="https://github.com/reiokr/kuluraamat" target="_blank" rel="noopener">github.com/reiokr/kuluraamat</a>
+      </p>
+      <p class="modal-note">
+        See juhend on rakendusega kaasas. Kui midagi jääb ebaselgeks, on
+        kõige kiirem tee avada see aken uuesti.
+      </p>
+    </section>
+  </div>
 </dialog>
 
 <div id="drop" class="drop" hidden><p>Too väljavõte siia</p></div>

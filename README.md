@@ -18,8 +18,8 @@ pead ka selle lähtekoodi avalikustama.
 
 Viimane release: **https://github.com/reiokr/kuluraamat/releases/latest**
 
-- **Windows:** `Kuluraamat_0.1.1_x64-setup.exe` või `.msi`
-- **macOS (Apple Silicon):** `Kuluraamat_0.1.1_aarch64.dmg`
+- **Windows:** `Kuluraamat_0.1.2_x64-setup.exe` või `.msi`
+- **macOS (Apple Silicon):** `Kuluraamat_0.1.2_aarch64.dmg`
 - **Linux:** `.deb`, `.rpm` või `.AppImage`
 
 Installerid on allkirjastamata. Windowsis võib SmartScreen hoiatada
@@ -123,6 +123,8 @@ Valikud:
 - **Eelarve** — kulu kategooriate kuueelarved. Riba näitab täitumist:
   roheline kuni 80%, messing 80–100%, punane üle. Ületatud summa on kohe
   näha nii eelarve ribal kui kategooria sahtlis.
+- **Info** — rakendusesisene juhend: impordi pangaformaat, automaatne
+  kategoriseerimine, eestkoste loogika, andmete varundus ja tõrkeotsing.
 - **Kuu märkus** arvutab, kui suure osa kuludest tulud katsid ja milline oli
   suurim kulu. Kui eelmine kuu on olemas, näitab veeris ka kulude muutust.
 
@@ -439,7 +441,7 @@ faili, mis on `.gitignore`-s. Ära seda commiti ega jaga.
 - [x] **F1** — Rust core + axum server (parser, SQLite, eestkoste, sama API/UI)
 - [x] **F2a** — Tauri 2 kest (sama server ja UI töölauaaknas)
 - [x] **F2b** — installerid: Linux (deb/rpm/AppImage) ja Windows/macOS CI kaudu
-- [x] **F3** — GitHub Releases + automaatne build (v0.1.0 ja v0.1.1 avaldatud)
+- [x] **F3** — GitHub Releases + automaatne build (v0.1.2 avaldatud)
 - [ ] **F4** — Svelte 5 UI (valikuline)
 
 ## Privaatsus
