@@ -16,6 +16,7 @@ use crate::report::{build_summary, summary_dict, Summary, SummaryItem};
 pub struct ImportRow {
     pub id: i64,
     pub filename: String,
+    pub bank: Option<String>,
     pub imported_at: String,
     pub period_start: Option<String>,
     pub period_end: Option<String>,
@@ -169,7 +170,7 @@ fn month_bounds(month: &str) -> Result<(String, String)> {
 fn imports_for_month(conn: &Connection, month: &str) -> Result<Vec<ImportRow>> {
     let (start, next_start) = month_bounds(month)?;
     let mut statement = conn.prepare(
-        "SELECT id, filename, imported_at, period_start, period_end, opening_balance, \
+        "SELECT id, filename, bank, imported_at, period_start, period_end, opening_balance, \
          closing_balance, turnover_debit, turnover_credit, transaction_count, \
          duplicate_count, reconciled FROM imports \
          WHERE period_start < ? AND period_end >= ? ORDER BY period_start, id",
@@ -178,16 +179,17 @@ fn imports_for_month(conn: &Connection, month: &str) -> Result<Vec<ImportRow>> {
         Ok(ImportRow {
             id: row.get(0)?,
             filename: row.get(1)?,
-            imported_at: row.get(2)?,
-            period_start: row.get(3)?,
-            period_end: row.get(4)?,
-            opening_balance: row.get(5)?,
-            closing_balance: row.get(6)?,
-            turnover_debit: row.get(7)?,
-            turnover_credit: row.get(8)?,
-            transaction_count: row.get(9)?,
-            duplicate_count: row.get(10)?,
-            reconciled: row.get::<_, i64>(11)? != 0,
+            bank: row.get(2)?,
+            imported_at: row.get(3)?,
+            period_start: row.get(4)?,
+            period_end: row.get(5)?,
+            opening_balance: row.get(6)?,
+            closing_balance: row.get(7)?,
+            turnover_debit: row.get(8)?,
+            turnover_credit: row.get(9)?,
+            transaction_count: row.get(10)?,
+            duplicate_count: row.get(11)?,
+            reconciled: row.get::<_, i64>(12)? != 0,
         })
     })?;
     Ok(rows.collect::<std::result::Result<_, _>>()?)
@@ -249,6 +251,7 @@ pub fn month_detail(conn: &Connection, month: &str) -> Result<Value> {
         import_values.push(json!({
             "id": row.id,
             "filename": row.filename,
+            "bank": row.bank,
             "imported_at": row.imported_at,
             "period_start": row.period_start,
             "period_end": row.period_end,

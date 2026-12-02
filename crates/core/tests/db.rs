@@ -33,6 +33,9 @@ fn import_stores_all_transactions() {
         .query_row("SELECT COUNT(*) FROM transactions", [], |row| row.get(0))
         .unwrap();
     assert_eq!(count, 70);
+
+    let imports = db::imports::list_imports(&conn).unwrap();
+    assert_eq!(imports[0]["bank"], "Swedbank");
 }
 
 #[test]
@@ -138,6 +141,7 @@ fn month_detail_reports_balances_and_checks() {
     assert_eq!(detail["transaction_count"], 70);
     assert_eq!(detail["unreviewed"], 0);
     assert_eq!(detail["reconciled"], true);
+    assert_eq!(detail["imports"][0]["bank"], "Swedbank");
     assert!(detail["checks"]
         .as_array()
         .unwrap()

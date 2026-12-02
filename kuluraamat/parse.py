@@ -176,7 +176,16 @@ def parse_statement_bytes(raw: bytes, source: str = "") -> Statement:
     reader = csv.reader(io.StringIO(text), delimiter=statement.delimiter)
     rows = [row for row in reader if any(cell.strip() for cell in row)]
 
-    header, data = rows[0], rows[1:]
+    header_index = 0
+    for index, candidate in enumerate(rows[:10]):
+        candidate_match = detect_profile(candidate)
+        if not missing_fields(candidate_match) and len(candidate_match.mapping) >= 2:
+            header_index = index
+            break
+    if header_index:
+        statement.warnings.append(f"Vahele jäetud {header_index} päisrida")
+
+    header, data = rows[header_index], rows[header_index + 1 :]
     match = detect_profile(header)
     mapping = match.mapping
     statement.bank = match.profile.name

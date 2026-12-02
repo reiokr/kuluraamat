@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS imports (
     sha256           TEXT NOT NULL,
     encoding         TEXT NOT NULL,
     delimiter        TEXT NOT NULL,
+    bank             TEXT,
     period_start     TEXT,
     period_end       TEXT,
     opening_balance  TEXT,
@@ -278,6 +279,14 @@ fn migrate(conn: &Connection) -> Result<()> {
                 (&default_share_mode(&name, &kind), &name),
             )?;
         }
+    }
+
+    let import_columns: Vec<String> = conn
+        .prepare("PRAGMA table_info(imports)")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .collect::<std::result::Result<_, _>>()?;
+    if !import_columns.iter().any(|name| name == "bank") {
+        conn.execute("ALTER TABLE imports ADD COLUMN bank TEXT", [])?;
     }
 
     let transaction_columns: Vec<String> = conn

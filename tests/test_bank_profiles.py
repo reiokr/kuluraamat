@@ -111,6 +111,19 @@ def test_unknown_format_reports_missing_columns_and_headers() -> None:
     assert "Bar" in message
 
 
+def test_preamble_line_before_header_is_skipped() -> None:
+    raw = (
+        "Pangakonto väljavõte 01.11.2026\n"
+        "Kuupäev;Selgitus;Summa\n"
+        "01.11.2026;RIMI;-12,34\n"
+    )
+    statement = parse_statement_bytes(raw.encode("utf-8"), "preamble.csv")
+
+    assert statement.profile == "generic"
+    assert len(statement.transactions) == 1
+    assert any("päisrida" in warning for warning in statement.warnings)
+
+
 def test_detect_profile_prefers_swedbank_for_row_types() -> None:
     match = detect_profile(
         [

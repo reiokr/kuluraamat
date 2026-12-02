@@ -56,6 +56,7 @@ def test_import_and_month(client) -> None:
     assert detail["summary"]["income_total"] == "874.49"
     assert detail["unreviewed"] == 0
     assert detail["balances"]["closing"] == "798.03"
+    assert detail["imports"][0]["bank"] == "Swedbank"
 
 
 def test_reimport_is_reported(client) -> None:

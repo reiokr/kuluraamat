@@ -414,8 +414,8 @@ function renderRail() {
       <li>
         <span class="imp-name" title="${esc(item.filename)}">${esc(item.filename)}</span>
         <span class="imp-meta" title="Imporditud ${shortDate(item.imported_at)}">${item.transaction_count} rida${
-          period ? ' · ' + period : ''
-        }</span>
+          item.bank ? ' · ' + item.bank : ''
+        }${period ? ' · ' + period : ''}</span>
       </li>`;
     })
     .join('');

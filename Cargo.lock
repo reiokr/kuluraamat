@@ -1979,7 +1979,7 @@ dependencies = [
 
 [[package]]
 name = "kuluraamat-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "csv",
@@ -2000,7 +2000,7 @@ dependencies = [
 
 [[package]]
 name = "kuluraamat-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "dirs 6.0.0",
@@ -2015,7 +2015,7 @@ dependencies = [
 
 [[package]]
 name = "kuluraamat-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "chrono",

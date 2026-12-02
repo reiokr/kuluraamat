@@ -240,7 +240,22 @@ pub fn parse_statement_bytes(raw: &[u8], source: &str) -> Result<Statement, Pars
         return Err(ParseError::Message(format!("{source}: fail on tühi")));
     }
 
-    let header_record = rows.remove(0);
+    let mut header_index = 0;
+    for (index, candidate) in rows.iter().take(10).enumerate() {
+        let candidate_header: Vec<String> = candidate.iter().map(ToOwned::to_owned).collect();
+        let candidate_match = detect_profile(&candidate_header);
+        if missing_fields(&candidate_match).is_empty() && candidate_match.mapping.len() >= 2 {
+            header_index = index;
+            break;
+        }
+    }
+    if header_index > 0 {
+        statement
+            .warnings
+            .push(format!("Vahele jäetud {header_index} päisrida"));
+    }
+
+    let header_record = rows.remove(header_index);
     let header: Vec<String> = header_record.iter().map(ToOwned::to_owned).collect();
     let match_ = detect_profile(&header);
     let mapping = &match_.mapping;

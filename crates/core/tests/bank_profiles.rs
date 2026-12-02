@@ -106,3 +106,16 @@ fn detect_profile_prefers_swedbank_for_row_types() {
     assert_eq!(match_.profile.id, "swedbank");
     assert_eq!(match_.mapping["row_type"], 1);
 }
+
+#[test]
+fn preamble_line_before_header_is_skipped() {
+    let raw = "Pangakonto väljavõte 01.11.2026\nKuupäev;Selgitus;Summa\n01.11.2026;RIMI;-12,34\n";
+    let statement = parse_statement_bytes(raw.as_bytes(), "preamble.csv").unwrap();
+
+    assert_eq!(statement.profile, "generic");
+    assert_eq!(statement.transactions.len(), 1);
+    assert!(statement
+        .warnings
+        .iter()
+        .any(|warning| warning.contains("päisrida")));
+}

@@ -18,8 +18,8 @@ pead ka selle lähtekoodi avalikustama.
 
 Viimane release: **https://github.com/reiokr/kuluraamat/releases/latest**
 
-- **Windows:** `Kuluraamat_0.1.0_x64-setup.exe` või `.msi`
-- **macOS (Apple Silicon):** `Kuluraamat_0.1.0_aarch64.dmg`
+- **Windows:** `Kuluraamat_0.1.1_x64-setup.exe` või `.msi`
+- **macOS (Apple Silicon):** `Kuluraamat_0.1.1_aarch64.dmg`
 - **Linux:** `.deb`, `.rpm` või `.AppImage`
 
 Installerid on allkirjastamata. Windowsis võib SmartScreen hoiatada
@@ -328,10 +328,12 @@ kirjutata kunagi üle. Reegleid saab „Seaded“ dialoogis kustutada.
 ## Mida parser teab
 
 - **Pank tuvastatakse päise järgi.** Veerud kaardistatakse nime järgi, mitte
-  positsiooni järgi — veergude järjekord võib muutuda.
+  positsiooni järgi — veergude järjekord võib muutuda. Päise-eelsed
+  metaandmete read jäetakse vahele ja näidatakse hoiatusena.
 - **Toetatud profiilid:** Swedbank (reatüübid 10/20/82/86), LHV, SEB ja
   üldine profiil. LHV/SEB failides ei ole saldokontrolli ridu; aruanne
   näitab siis „Kontrollandmeid ei ole”, mitte viga.
+- **Impordi ajalugu** näitab, millise pangana fail tuvastati.
 - **Kaks kuupäevavormingut korraga**: `1/11/2026` ja `13.11.2026`. Mõlemad
   on päev enne kuud.
 - **Eesti summaformaat**: `1 655,11` → `1655.11`.
@@ -407,7 +409,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Pythoni testid (158) katavad API ja eestkoste loogika. Rusti testid (63)
+Pythoni testid (159) katavad API ja eestkoste loogika. Rusti testid (64)
 katavad sama golden-väljavõtte, parseri, pangaprofiilid, SQLite impordi,
 kuu kokkuvõtte, profiilid ja eestkoste arvutuse — numbrid peavad klappima
 Pythoni omadega.
@@ -437,7 +439,7 @@ faili, mis on `.gitignore`-s. Ära seda commiti ega jaga.
 - [x] **F1** — Rust core + axum server (parser, SQLite, eestkoste, sama API/UI)
 - [x] **F2a** — Tauri 2 kest (sama server ja UI töölauaaknas)
 - [x] **F2b** — installerid: Linux (deb/rpm/AppImage) ja Windows/macOS CI kaudu
-- [x] **F3** — GitHub Releases + automaatne build (v0.1.0 avaldatud)
+- [x] **F3** — GitHub Releases + automaatne build (v0.1.0 ja v0.1.1 avaldatud)
 - [ ] **F4** — Svelte 5 UI (valikuline)
 
 ## Privaatsus

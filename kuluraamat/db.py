@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS imports (
     sha256           TEXT NOT NULL,
     encoding         TEXT NOT NULL,
     delimiter        TEXT NOT NULL,
+    bank             TEXT,
     period_start     TEXT,
     period_end       TEXT,
     opening_balance  TEXT,
@@ -233,6 +234,12 @@ def _migrate(conn: sqlite3.Connection) -> None:
                 "UPDATE categories SET share_mode = ? WHERE name = ?",
                 (default_share_mode(row["name"], row["kind"]), row["name"]),
             )
+
+    import_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(imports)")
+    }
+    if "bank" not in import_columns:
+        conn.execute("ALTER TABLE imports ADD COLUMN bank TEXT")
 
     transaction_columns = {
         row["name"] for row in conn.execute("PRAGMA table_info(transactions)")
@@ -605,11 +612,11 @@ def _store(conn: sqlite3.Connection, statement: Statement, filename: str) -> Imp
         cursor = conn.execute(
             """
             INSERT INTO imports (
-                account_id, filename, sha256, encoding, delimiter,
+                account_id, filename, sha256, encoding, delimiter, bank,
                 period_start, period_end, opening_balance, closing_balance,
                 turnover_debit, turnover_credit, transaction_count,
                 reconciled, warnings, imported_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
             (
                 account_id,
@@ -617,6 +624,7 @@ def _store(conn: sqlite3.Connection, statement: Statement, filename: str) -> Imp
                 statement.sha256,
                 statement.encoding,
                 statement.delimiter,
+                statement.bank,
                 period_start.isoformat() if period_start else None,
                 period_end.isoformat() if period_end else None,
                 str(statement.opening_balance) if statement.opening_balance is not None else None,
@@ -740,6 +748,7 @@ def list_imports(conn: sqlite3.Connection) -> list[dict]:
             "id": row["id"],
             "filename": row["filename"],
             "iban": row["iban"],
+            "bank": row["bank"],
             "imported_at": row["imported_at"],
             "period_start": row["period_start"],
             "period_end": row["period_end"],
@@ -910,6 +919,7 @@ def month_detail(conn: sqlite3.Connection, month: str) -> dict:
             {
                 "id": row["id"],
                 "filename": row["filename"],
+                "bank": row["bank"],
                 "imported_at": row["imported_at"],
                 "period_start": row["period_start"],
                 "period_end": row["period_end"],

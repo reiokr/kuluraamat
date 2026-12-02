@@ -97,17 +97,18 @@ pub fn store_statement(
     let result = (|| -> Result<(i64, usize, usize)> {
         conn.execute(
             "INSERT INTO imports (
-                account_id, filename, sha256, encoding, delimiter,
+                account_id, filename, sha256, encoding, delimiter, bank,
                 period_start, period_end, opening_balance, closing_balance,
                 turnover_debit, turnover_credit, transaction_count,
                 reconciled, warnings, imported_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 account_id,
                 filename,
                 &statement.sha256,
                 &statement.encoding,
                 statement.delimiter.to_string(),
+                &statement.bank,
                 &period_start,
                 &period_end,
                 statement.opening_balance.map(|v| v.to_string()),
@@ -254,6 +255,7 @@ pub fn list_imports(conn: &Connection) -> Result<Vec<serde_json::Value>> {
             "id": row.get::<_, i64>("id")?,
             "filename": row.get::<_, String>("filename")?,
             "iban": row.get::<_, String>("iban")?,
+            "bank": row.get::<_, Option<String>>("bank")?,
             "imported_at": row.get::<_, String>("imported_at")?,
             "period_start": row.get::<_, Option<String>>("period_start")?,
             "period_end": row.get::<_, Option<String>>("period_end")?,
