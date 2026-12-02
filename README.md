@@ -14,10 +14,22 @@ veebivaadet ja samu SQLite-faile**. Mõlemad saavad avada sama andmekausta.
 kasutada ja auditeerida; kui pakud sellest muudetud versiooni võrguteenusena,
 pead ka selle lähtekoodi avalikustama.
 
+## Laadi installer
+
+Viimane release: **https://github.com/reiokr/kuluraamat/releases/latest**
+
+- **Windows:** `Kuluraamat_0.1.0_x64-setup.exe` või `.msi`
+- **macOS (Apple Silicon):** `Kuluraamat_0.1.0_aarch64.dmg`
+- **Linux:** `.deb`, `.rpm` või `.AppImage`
+
+Installerid on allkirjastamata. Windowsis võib SmartScreen hoiatada
+(„More info → Run anyway”); macOS-is ava esimest korda paremklõpsuga →
+**Open**.
+
 ## Käivitamine
 
 ```bash
-git clone <repo-url> kuluraamat
+git clone https://github.com/reiokr/kuluraamat.git kuluraamat
 cd kuluraamat
 ./run.sh
 ```
@@ -424,8 +436,8 @@ faili, mis on `.gitignore`-s. Ära seda commiti ega jaga.
 - [x] **F0** — avalik repo: AGPL-3.0, anonüümne testfail, CI
 - [x] **F1** — Rust core + axum server (parser, SQLite, eestkoste, sama API/UI)
 - [x] **F2a** — Tauri 2 kest (sama server ja UI töölauaaknas)
-- [ ] **F2b** — installerid (deb/AppImage, .msi/.exe, .dmg)
-- [ ] **F3** — GitHub Releases + automaatne build
+- [x] **F2b** — installerid: Linux (deb/rpm/AppImage) ja Windows/macOS CI kaudu
+- [x] **F3** — GitHub Releases + automaatne build (v0.1.0 avaldatud)
 - [ ] **F4** — Svelte 5 UI (valikuline)
 
 ## Privaatsus
