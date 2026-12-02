@@ -262,6 +262,16 @@ function renderHead() {
     .join(' · ');
 
   $('#export-csv').href = endpoint(`/api/months/${state.month}/export.csv`);
+  renderSetupHint();
+}
+
+function renderSetupHint() {
+  const hint = $('#setup-hint');
+  if (!hint) return;
+  const names = Array.isArray(state.settings.family_names)
+    ? state.settings.family_names
+    : [];
+  hint.hidden = names.length > 0;
 }
 
 function lineValue(line, kind) {
@@ -1353,14 +1363,17 @@ async function importFile(file) {
         : '';
 
     const bank = result.bank ? ` · ${result.bank}` : '';
+    const review = result.unreviewed
+      ? ` · ${result.unreviewed} vajab kategooriat`
+      : '';
     if (result.already_imported) {
-      toast(`${prefix}${result.message}${bank}`, 'ok');
+      toast(`${prefix}${result.message}${bank}${review}`, 'ok');
     } else if (result.check_count === 0) {
-      toast(`${prefix}${result.message}${bank} · saldokontroll puudub`, 'ok');
+      toast(`${prefix}${result.message}${bank}${review} · saldokontroll puudub`, 'ok');
     } else if (result.reconciled) {
-      toast(`${prefix}${result.message}${bank} · kontrollitud`, 'ok');
+      toast(`${prefix}${result.message}${bank}${review} · kontrollitud`, 'ok');
     } else {
-      toast(`${prefix}${result.message}${bank} · kontroll ei klapi, vaata saldot`, 'bad');
+      toast(`${prefix}${result.message}${bank}${review} · kontroll ei klapi, vaata saldot`, 'bad');
     }
   } catch (error) {
     toast(error.message, 'bad');
@@ -2255,6 +2268,10 @@ function bindEvents() {
     button.addEventListener('click', () => fileInput.click());
   });
 
+  $$('[data-open-settings]').forEach((button) => {
+    button.addEventListener('click', openSettings);
+  });
+
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     fileInput.value = '';
@@ -2591,6 +2608,7 @@ function bindEvents() {
       });
       $('#family-names').value = (state.settings.family_names || []).join(', ');
       toast('Pereliikmete nimed salvestatud', 'ok', { duration: 2500 });
+      renderSetupHint();
       if (state.month) await refreshDetail();
     } catch (error) {
       toast(error.message, 'bad');

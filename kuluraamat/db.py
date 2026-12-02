@@ -174,6 +174,7 @@ class ImportResult:
     bank: str = ""
     profile: str = ""
     check_count: int = 0
+    unreviewed: int = 0
 
 
 def to_cents(value: Decimal) -> int:
@@ -268,12 +269,50 @@ def _migrate(conn: sqlite3.Connection) -> None:
             "INSERT OR REPLACE INTO meta (key, value) VALUES ('share_defaults_v1', '1')"
         )
 
+    # Vanematele andmebaasidele lisa tervisekategooria, kui seda veel ei ole.
+    health_marker = conn.execute(
+        "SELECT value FROM meta WHERE key = 'health_category_v1'"
+    ).fetchone()
+    if health_marker is None:
+        count = conn.execute("SELECT COUNT(*) AS n FROM categories").fetchone()["n"]
+        if count:
+            exists = conn.execute(
+                "SELECT 1 FROM categories WHERE name = 'Ravimid ja ravikulud' "
+                "UNION SELECT 1 FROM category_aliases WHERE alias = 'Ravimid ja ravikulud' "
+                "LIMIT 1"
+            ).fetchone()
+            if exists is None:
+                category = next(
+                    (item for item in CATEGORIES if item.name == "Ravimid ja ravikulud"),
+                    None,
+                )
+                if category is not None:
+                    sort = conn.execute(
+                        "SELECT COALESCE(MAX(sort), 0) + 10 AS next FROM categories WHERE kind = ?",
+                        (category.kind.value,),
+                    ).fetchone()["next"]
+                    conn.execute(
+                        "INSERT INTO categories (name, kind, color, sort, share_mode) "
+                        "VALUES (?, ?, ?, ?, ?)",
+                        (
+                            category.name,
+                            category.kind.value,
+                            category.color,
+                            sort,
+                            default_share_mode(category.name, category.kind.value),
+                        ),
+                    )
+            conn.execute(
+                "INSERT OR REPLACE INTO meta (key, value) VALUES ('health_category_v1', '1')"
+            )
+
 
 _SHARE_DEFAULTS = {
     "Kodu & remont": "excluded",
     "Rõivad & jalatsid": "direct",
     "Pangatasu": "excluded",
     "Tarkvara": "excluded",
+    "Ravimid ja ravikulud": "direct",
 }
 
 
@@ -582,6 +621,7 @@ def store_statement(
 
 def _store(conn: sqlite3.Connection, statement: Statement, filename: str) -> ImportResult:
     classify_statement(statement, load_rules(conn), category_map(conn))
+    unreviewed = sum(1 for tx in statement.transactions if tx.needs_review)
     period_start, period_end = statement.period
     month = month_of(period_start.isoformat()) if period_start else None
 
@@ -603,6 +643,7 @@ def _store(conn: sqlite3.Connection, statement: Statement, filename: str) -> Imp
             bank=statement.bank,
             profile=statement.profile,
             check_count=len(statement.checks()),
+            unreviewed=unreviewed,
         )
 
     account_id = _account_id(conn, statement.account or "TUNDMATU")
@@ -694,6 +735,7 @@ def _store(conn: sqlite3.Connection, statement: Statement, filename: str) -> Imp
                 bank=statement.bank,
                 profile=statement.profile,
                 check_count=len(statement.checks()),
+                unreviewed=unreviewed,
             )
 
         conn.execute(
@@ -721,6 +763,7 @@ def _store(conn: sqlite3.Connection, statement: Statement, filename: str) -> Imp
         bank=statement.bank,
         profile=statement.profile,
         check_count=len(statement.checks()),
+        unreviewed=unreviewed,
     )
 
 

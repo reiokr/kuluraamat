@@ -54,6 +54,11 @@ pub fn store_statement(
     let rules = load_rules(conn)?;
     let registry = category_map(conn)?;
     classify_statement(&mut statement, Some(&rules), Some(&registry), &[]);
+    let unreviewed = statement
+        .transactions
+        .iter()
+        .filter(|tx| tx.needs_review)
+        .count();
 
     let period = statement.period();
     let month = period.map(|(start, _)| month_of(&start.to_string()));
@@ -83,6 +88,7 @@ pub fn store_statement(
             bank: statement.bank.clone(),
             profile: statement.profile.clone(),
             check_count: statement.checks().len(),
+            unreviewed,
         });
     }
 
@@ -197,6 +203,7 @@ pub fn store_statement(
                     bank: statement.bank.clone(),
                     profile: statement.profile.clone(),
                     check_count: statement.checks().len(),
+                    unreviewed,
                 });
             }
             conn.execute_batch("COMMIT")?;
@@ -227,6 +234,7 @@ pub fn store_statement(
         bank: statement.bank.clone(),
         profile: statement.profile.clone(),
         check_count: statement.checks().len(),
+        unreviewed,
     })
 }
 

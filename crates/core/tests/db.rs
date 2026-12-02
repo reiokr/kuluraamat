@@ -27,6 +27,7 @@ fn import_stores_all_transactions() {
     assert_eq!(result.bank, "Swedbank");
     assert_eq!(result.profile, "swedbank");
     assert_eq!(result.check_count, 3);
+    assert_eq!(result.unreviewed, 0);
     assert_eq!(result.month.as_deref(), Some("2026-11"));
 
     let count: i64 = conn
@@ -106,14 +107,14 @@ fn categories_are_seeded_once() {
     let count: i64 = conn
         .query_row("SELECT COUNT(*) FROM categories", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(count, 19);
+    assert_eq!(count, 20);
 
     // Teine init ei tohi seemneid juurde lisada.
     db::init_db(&conn).unwrap();
     let again: i64 = conn
         .query_row("SELECT COUNT(*) FROM categories", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(again, 19);
+    assert_eq!(again, 20);
 }
 
 #[test]

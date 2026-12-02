@@ -18,8 +18,8 @@ pead ka selle lähtekoodi avalikustama.
 
 Viimane release: **https://github.com/reiokr/kuluraamat/releases/latest**
 
-- **Windows:** `Kuluraamat_0.1.2_x64-setup.exe` või `.msi`
-- **macOS (Apple Silicon):** `Kuluraamat_0.1.2_aarch64.dmg`
+- **Windows:** `Kuluraamat_0.1.3_x64-setup.exe` või `.msi`
+- **macOS (Apple Silicon):** `Kuluraamat_0.1.3_aarch64.dmg`
 - **Linux:** `.deb`, `.rpm` või `.AppImage`
 
 Installerid on allkirjastamata. Windowsis võib SmartScreen hoiatada
@@ -411,7 +411,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Pythoni testid (159) katavad API ja eestkoste loogika. Rusti testid (64)
+Pythoni testid (162) katavad API ja eestkoste loogika. Rusti testid (65)
 katavad sama golden-väljavõtte, parseri, pangaprofiilid, SQLite impordi,
 kuu kokkuvõtte, profiilid ja eestkoste arvutuse — numbrid peavad klappima
 Pythoni omadega.
@@ -441,7 +441,7 @@ faili, mis on `.gitignore`-s. Ära seda commiti ega jaga.
 - [x] **F1** — Rust core + axum server (parser, SQLite, eestkoste, sama API/UI)
 - [x] **F2a** — Tauri 2 kest (sama server ja UI töölauaaknas)
 - [x] **F2b** — installerid: Linux (deb/rpm/AppImage) ja Windows/macOS CI kaudu
-- [x] **F3** — GitHub Releases + automaatne build (v0.1.2 avaldatud)
+- [x] **F3** — GitHub Releases + automaatne build (v0.1.3 avaldatud)
 - [ ] **F4** — Svelte 5 UI (valikuline)
 
 ## Privaatsus

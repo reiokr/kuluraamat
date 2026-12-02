@@ -46,6 +46,7 @@ def test_import_and_month(client) -> None:
     assert payload["bank"] == "Swedbank"
     assert payload["profile"] == "swedbank"
     assert payload["check_count"] == 3
+    assert payload["unreviewed"] == 0
     assert payload["month"] == "2026-11"
     assert payload["month_label"] == "November 2026"
 

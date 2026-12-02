@@ -248,7 +248,7 @@ fn covers_month_override() {
 fn union_categories_copies_between_profiles() {
     let tmp = tempfile::tempdir().unwrap();
     let (_, conn) = setup_profile(tmp.path(), "Mina");
-    db::categories::create_category(&conn, "Ravimid ja ravikulud", "expense").unwrap();
+    db::categories::create_category(&conn, "Lemmikloomad", "expense").unwrap();
     drop(conn);
 
     let second = profiles::create_profile(tmp.path(), "Mari").unwrap();
@@ -259,7 +259,7 @@ fn union_categories_copies_between_profiles() {
 
     let conn = db::open(profiles::db_path(tmp.path(), &second.slug)).unwrap();
     let names = db::categories::category_map(&conn).unwrap();
-    assert!(names.contains_key("Ravimid ja ravikulud"));
+    assert!(names.contains_key("Lemmikloomad"));
 }
 
 #[test]

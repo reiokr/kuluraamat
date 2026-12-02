@@ -32,6 +32,7 @@ CATEGORIES: tuple[Category, ...] = (
     Category("Side & internet", Kind.EXPENSE, "#2e7bb5", 60),
     Category("Kindlustus", Kind.EXPENSE, "#6b5b95", 70),
     Category("Prügi & jäätmed", Kind.EXPENSE, "#7f8c3a", 80),
+    Category("Ravimid ja ravikulud", Kind.EXPENSE, "#a05a5a", 85),
     Category("Parkimine", Kind.EXPENSE, "#4a6d7c", 90),
     Category("Pangatasu", Kind.EXPENSE, "#7d7d7d", 100),
     Category("Tarkvara", Kind.EXPENSE, "#3f8f8f", 110),
@@ -103,6 +104,8 @@ _RULE_TABLE: tuple[tuple[int, str, str, str], ...] = (
     (30, "counterparty", "magaziin", "Kodu & remont"),
     # korteriühistu (üldine muster, mitte konkreetne aadress)
     (35, "counterparty", "korteriuhistu", "Korteriühistu"),
+    # lühend KÜ (nt "TARTU LINN, SÕPRUSE PST 3 KÜ")
+    (35, "counterparty", "ku", "Korteriühistu"),
     # kütus
     (40, "counterparty", "tankla", "Kütus"),
     (40, "counterparty", "olerex", "Kütus"),
@@ -122,6 +125,18 @@ _RULE_TABLE: tuple[tuple[int, str, str, str], ...] = (
     # prügi
     (80, "counterparty", "ragn sells", "Prügi & jäätmed"),
     (80, "counterparty", "jaatmejaam", "Prügi & jäätmed"),
+    # tervis
+    (85, "counterparty", "apteek", "Ravimid ja ravikulud"),
+    (85, "counterparty", "sudameapteek", "Ravimid ja ravikulud"),
+    (85, "counterparty", "tervis*", "Ravimid ja ravikulud"),
+    (85, "counterparty", "arst*", "Ravimid ja ravikulud"),
+    (85, "counterparty", "kliinik", "Ravimid ja ravikulud"),
+    (85, "counterparty", "haigla", "Ravimid ja ravikulud"),
+    (85, "counterparty", "hambaarst", "Ravimid ja ravikulud"),
+    (85, "counterparty", "meditsiin", "Ravimid ja ravikulud"),
+    (85, "counterparty", "registratuur", "Ravimid ja ravikulud"),
+    (85, "counterparty", "meliva", "Ravimid ja ravikulud"),
+    (85, "counterparty", "vthk", "Ravimid ja ravikulud"),
     # parkimine
     (90, "counterparty", "europark", "Parkimine"),
     # tarkvara

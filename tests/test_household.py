@@ -199,7 +199,7 @@ def test_covers_month_override(tmp_path) -> None:
 
 def test_union_categories_copies_between_profiles(tmp_path) -> None:
     first, conn = setup_profile(tmp_path, "Mina")
-    db.create_category(conn, "Ravimid ja ravikulud", "expense")
+    db.create_category(conn, "Lemmikloomad", "expense")
     conn.close()
 
     second = profiles.create_profile(tmp_path, "Mari")
@@ -211,7 +211,7 @@ def test_union_categories_copies_between_profiles(tmp_path) -> None:
     conn = db.connect(profiles.db_path(tmp_path, second.slug))
     names = {row["name"] for row in conn.execute("SELECT name FROM categories")}
     conn.close()
-    assert "Ravimid ja ravikulud" in names
+    assert "Lemmikloomad" in names
 
 
 def test_ward_paid_direct_is_not_in_transfer(tmp_path) -> None:

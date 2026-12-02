@@ -186,6 +186,7 @@ pub struct ImportResult {
     pub bank: String,
     pub profile: String,
     pub check_count: usize,
+    pub unreviewed: usize,
 }
 
 pub fn to_cents(value: Decimal) -> i64 {
@@ -330,6 +331,43 @@ fn migrate(conn: &Connection) -> Result<()> {
         )?;
     }
 
+    // Vanematele andmebaasidele lisa tervisekategooria, kui seda veel ei ole.
+    if meta_get(conn, "health_category_v1")?.is_none() {
+        let count: i64 = conn.query_row("SELECT COUNT(*) FROM categories", [], |row| row.get(0))?;
+        if count > 0 {
+            let exists = conn
+                .query_row(
+                    "SELECT 1 FROM categories WHERE name = 'Ravimid ja ravikulud'                      UNION SELECT 1 FROM category_aliases                      WHERE alias = 'Ravimid ja ravikulud' LIMIT 1",
+                    [],
+                    |_| Ok(true),
+                )
+                .unwrap_or(false);
+            if !exists {
+                if let Some(category) = seed_category_data()
+                    .into_iter()
+                    .find(|category| category.name == "Ravimid ja ravikulud")
+                {
+                    let sort: i32 = conn.query_row(
+                        "SELECT COALESCE(MAX(sort), 0) + 10 FROM categories WHERE kind = ?",
+                        [category.kind.as_str()],
+                        |row| row.get(0),
+                    )?;
+                    conn.execute(
+                        "INSERT INTO categories (name, kind, color, sort, share_mode)                          VALUES (?, ?, ?, ?, ?)",
+                        (
+                            &category.name,
+                            category.kind.as_str(),
+                            &category.color,
+                            sort,
+                            default_share_mode(&category.name, category.kind.as_str()),
+                        ),
+                    )?;
+                }
+            }
+            meta_set(conn, "health_category_v1", "1")?;
+        }
+    }
+
     Ok(())
 }
 
@@ -360,7 +398,7 @@ pub fn default_share_mode(name: &str, kind: &str) -> String {
     }
     match name {
         "Kodu & remont" | "Pangatasu" | "Tarkvara" => "excluded",
-        "Rõivad & jalatsid" => "direct",
+        "Rõivad & jalatsid" | "Ravimid ja ravikulud" => "direct",
         _ => "shared",
     }
     .to_string()

@@ -1228,6 +1228,36 @@ dialog { color: var(--ink); }
   margin: 0 0 26px;
 }
 
+.empty .btn + .btn { margin-top: 10px; }
+
+.empty-hint {
+  max-width: 46ch;
+  margin: 18px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+
+.setup-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--rule);
+  background: rgba(184, 138, 54, 0.08);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.setup-hint[hidden] { display: none; }
+.setup-hint b { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .setup-hint { align-items: flex-start; flex-direction: column; gap: 6px; }
+}
+
 .drop {
   position: fixed;
   inset: 0;

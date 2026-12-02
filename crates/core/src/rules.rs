@@ -31,6 +31,7 @@ pub fn categories() -> Vec<Category> {
         Category::new("Side & internet", Kind::Expense, "#2e7bb5", 60),
         Category::new("Kindlustus", Kind::Expense, "#6b5b95", 70),
         Category::new("Prügi & jäätmed", Kind::Expense, "#7f8c3a", 80),
+        Category::new("Ravimid ja ravikulud", Kind::Expense, "#a05a5a", 85),
         Category::new("Parkimine", Kind::Expense, "#4a6d7c", 90),
         Category::new("Pangatasu", Kind::Expense, "#7d7d7d", 100),
         Category::new("Tarkvara", Kind::Expense, "#3f8f8f", 110),
@@ -197,6 +198,7 @@ const RULE_TABLE: &[(i32, RuleField, &str, &str)] = &[
         "korteriuhistu",
         "Korteriühistu",
     ),
+    (35, RuleField::Counterparty, "ku", "Korteriühistu"),
     // kütus
     (40, RuleField::Counterparty, "tankla", "Kütus"),
     (40, RuleField::Counterparty, "olerex", "Kütus"),
@@ -216,6 +218,63 @@ const RULE_TABLE: &[(i32, RuleField, &str, &str)] = &[
     // prügi
     (80, RuleField::Counterparty, "ragn sells", "Prügi & jäätmed"),
     (80, RuleField::Counterparty, "jaatmejaam", "Prügi & jäätmed"),
+    // tervis
+    (
+        85,
+        RuleField::Counterparty,
+        "apteek",
+        "Ravimid ja ravikulud",
+    ),
+    (
+        85,
+        RuleField::Counterparty,
+        "sudameapteek",
+        "Ravimid ja ravikulud",
+    ),
+    (
+        85,
+        RuleField::Counterparty,
+        "tervis*",
+        "Ravimid ja ravikulud",
+    ),
+    (85, RuleField::Counterparty, "arst*", "Ravimid ja ravikulud"),
+    (
+        85,
+        RuleField::Counterparty,
+        "kliinik",
+        "Ravimid ja ravikulud",
+    ),
+    (
+        85,
+        RuleField::Counterparty,
+        "haigla",
+        "Ravimid ja ravikulud",
+    ),
+    (
+        85,
+        RuleField::Counterparty,
+        "hambaarst",
+        "Ravimid ja ravikulud",
+    ),
+    (
+        85,
+        RuleField::Counterparty,
+        "meditsiin",
+        "Ravimid ja ravikulud",
+    ),
+    (
+        85,
+        RuleField::Counterparty,
+        "registratuur",
+        "Ravimid ja ravikulud",
+    ),
+    (
+        85,
+        RuleField::Counterparty,
+        "meliva",
+        "Ravimid ja ravikulud",
+    ),
+    (85, RuleField::Counterparty, "vthk", "Ravimid ja ravikulud"),
     // parkimine
     (90, RuleField::Counterparty, "europark", "Parkimine"),
     // tarkvara
